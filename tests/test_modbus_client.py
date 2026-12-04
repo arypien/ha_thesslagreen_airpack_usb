@@ -56,7 +56,22 @@ class TestAirPackModbusClient(unittest.TestCase):
         self.assertEqual(client._temp_value(215), 21.5)
         self.assertEqual(client._temp_value(0xFF9C), -10.0)
         self.assertIsNone(client._temp_value(0x8000))
-        self.assertIsNone(client._temp_value(0))
+
+    def test_zero_degrees_is_a_valid_reading(self):
+        """0x0000 means exactly 0.0 °C, not "no reading".
+
+        Regression: treating 0x0000 as missing made TZ1 (and any other
+        temperature) flip to ``unknown`` every time the value crossed zero.
+        """
+        client = self.make_client()
+        self.assertEqual(client._temp_value(0x0000), 0.0)
+        self.assertEqual(client._temp_value(0x0001), 0.1)
+        self.assertEqual(client._temp_value(0xFFFF), -0.1)
+        self.assertAlmostEqual(client._temp_value(0xFF91), -11.1, places=6)
+        # Only the documented sentinel is "no sensor".
+        self.assertIsNone(client._temp_value(0x8000))
+        self.assertAlmostEqual(client._temp_value(0x7FFF), 3276.7, places=6)
+
 
     def test_alarm_reads_are_grouped_and_mapped(self):
         client = self.make_client()
@@ -78,6 +93,32 @@ class TestAirPackModbusClient(unittest.TestCase):
         # 10,11 are consecutive -> one read; 25 is isolated (gap after 11) -> its own read.
         self.assertEqual(calls, [(10, 2), (25, 1)])
         self.assertEqual(result, {"S1": True, "S2": True, "S3": True})
+
+    def test_shared_alarm_register_raw_value_is_exposed(self):
+        """A register carrying several codes keeps its raw integer (bitfield proof)."""
+        client = self.make_client()
+        client.read_holding_registers = lambda address, count=1: [4] * count  # bit 2
+        alarms = {
+            "E196": {"address": 0x20C6, "name": "a"},
+            "E197": {"address": 0x20C7, "name": "b"},
+            "E198": {"address": 0x20C6, "name": "c"},
+            "E199": {"address": 0x20C6, "name": "d"},
+        }
+        result = client.get_all_alarms(alarms)
+
+        self.assertEqual(result["raw_20C6"], 4)
+        # 0x20C7 is not shared (single code), so it must not add a raw key
+        self.assertNotIn("raw_20C7", result)
+        # boolean view stays as before
+        self.assertIs(result["E196"], True)
+        self.assertIs(result["E197"], True)
+
+    def test_unshared_alarms_have_no_raw_keys(self):
+        client = self.make_client()
+        client.read_holding_registers = lambda address, count=1: [1] * count
+        alarms = {"S2": {"address": 0x2002, "name": "x"}}
+        result = client.get_all_alarms(alarms)
+        self.assertEqual(result, {"S2": True})
 
     def test_schedule_settings_read_and_encode(self):
         client = self.make_client()

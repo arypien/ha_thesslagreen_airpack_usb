@@ -1,8 +1,6 @@
 # AirPack Home – Home Assistant Integration
 
-<
-
-🇵🇱*(Polska wersja dokumentacji znajduje się poniżej)*🇵🇱
+🇵🇱 *Polska wersja dokumentacji — w drugiej części pliku, poniżej.*
 
 Integration for **Thesslagreen AirPack Home** heat recovery units (all h/v/f Energy/Energy+ models) via **Modbus RTU** (RS485 → USB).
 
@@ -10,7 +8,7 @@ Integration for **Thesslagreen AirPack Home** heat recovery units (all h/v/f Ene
 - **Automatic USB Discovery:** The integration automatically detects your connected RS485 adapter.
 - **Stable Connection:** Uses `/dev/serial/by-id/` paths automatically to ensure connectivity persists after reboots.
 - **Full Control:** Supports Fan entity (speed 0-100%), operation modes (Auto/Manual/Boost), bypass control, and schedules.
-- **Diagnostics:** Monitoring of all temperatures, airflow rates (CF), PWM voltages, and a full list of alarms.
+- **Diagnostics:** Monitoring of all temperatures, airflow rates (CF), PWM voltages, and the full alarm list — the two global flags also name the active alarm codes.
 - **Time Sync:** Automatically synchronizes the unit's clock with Home Assistant daily at 03:00.
 
 ## Requirements
@@ -18,11 +16,19 @@ Integration for **Thesslagreen AirPack Home** heat recovery units (all h/v/f Ene
 - RS485 → USB Adapter (e.g., CH340, FTDI, CP210x)
 
 
-## Installation via HACS
-1. Open HACS → Integrations → **⋮ → Custom repositories**
-2. Add your repository URL, Category: `Integration`
-3. Search for **AirPack Home** and click Install
-4. Restart Home Assistant
+## Installation
+
+### HACS (recommended)
+
+AirPack Home ships in the HACS default catalog, so no custom repository is needed:
+
+1. Open HACS → Integrations.
+2. Search for **AirPack Home** and install it.
+3. Restart Home Assistant.
+
+### Manual
+
+Copy `custom_components/airpack_home` from the [release ZIP](https://github.com/arypien/ha_thesslagreen_airpack_usb/releases) into `config/custom_components/` and restart Home Assistant.
 
 ## Configuration
 1. Settings → Devices & Services → **Add Integration** → search for "AirPack Home"
@@ -31,7 +37,8 @@ Integration for **Thesslagreen AirPack Home** heat recovery units (all h/v/f Ene
    - **Port**: Select from the list (recommended) or enter manually.
    - **Modbus Slave ID**: default is `10` (check unit label)
    - **Baudrate**: default is `9600`
-     
+   - **GWC**: select whether the installation has a ground heat exchanger. GWC entities and readings are only added when this option is enabled.
+    
 ## Schedule card
 
 For the weekly ventilation schedule, install the companion
@@ -58,12 +65,26 @@ The card uses the integration's time.*, number.*, and select.* entities and auto
 
 
 ## Wiring / Connection
-<img width="1024" height="935" alt="Gemini_Generated_Image_jawr94jawr94jawr" src="https://github.com/user-attachments/assets/84854d72-5b1c-4d5f-bea5-54d00eb4ae15" />
-<img width="1920" height="1440" alt="reku" src="https://github.com/user-attachments/assets/326e586f-4bf8-4055-b61a-9fba84371fc7" />
+
+<img width="520" height="475" alt="RJ45 pinout → USB-RS485 adapter wiring diagram" src="https://github.com/user-attachments/assets/84854d72-5b1c-4d5f-bea5-54d00eb4ae15" />
+<img width="640" height="480" alt="AirPack Home connection panel — Modbus RTU on port 10" src="https://github.com/user-attachments/assets/326e586f-4bf8-4055-b61a-9fba84371fc7" />
+
+The unit exposes Modbus RTU on the RJ45 socket labelled **10. AirMobile / Modbus RTU**.
+A standard T568B cable is enough — only three wires are used:
+
+| RJ45 pin | Signal | Adapter terminal |
+|---|---|---|
+| 1 (white-orange) | RS485 B(−) | B− |
+| 2 (orange) | RS485 A(+) | A+ |
+| 8 (brown) | GND | GND |
+| 7 (white-brown) | +24 VDC out — **do not connect** | — |
+
+The adapter is powered from USB, so the +24 V pin stays unconnected.
 
 ### Quick setup
 1. Connect the **A/B** data lines of the RS485 → USB adapter to the corresponding terminals on the unit.
 2. If the adapter is not detected, swap A and B (reversed polarity).
+
 ---
 
 # AirPack Home – Integracja Home Assistant 🇵🇱
@@ -74,7 +95,7 @@ Integracja dla rekuperatorów **Thesslagreen AirPack Home** (wszystkie modele h/
 - **Automatyczne wykrywanie USB:** Integracja sama wykrywa podłączony adapter RS485.
 - **Stabilne połączenie:** Automatycznie używa ścieżek `/dev/serial/by-id/`, dzięki czemu nie stracisz połączenia po restarcie serwera.
 - **Pełna kontrola:** Obsługa wentylatora (Fan), trybów pracy (Auto/Manual/Boost), bypassu i harmonogramów.
-- **Diagnostyka:** Odczyt wszystkich temperatur, przepływów (CF), napięć PWM i pełna lista alarmów.
+- **Diagnostyka:** Odczyt wszystkich temperatur, przepływów (CF), napięć PWM i pełnej listy alarmów — dwie encje zbiorcze podają też nazwy aktywnych kodów.
 - **Synchronizacja czasu:** Automatycznie synchronizuje zegar rekuperatora z czasem HA codziennie o 03:00.
 
 ## Wymagania
@@ -82,11 +103,19 @@ Integracja dla rekuperatorów **Thesslagreen AirPack Home** (wszystkie modele h/
 - Adapter RS485 → USB (np. CH340, FTDI, CP210x) podłączony do serwera HA
 
 
-## Instalacja przez HACS
-1. Otwórz HACS → Integracje → **⋮ → Repozytoria niestandardowe**
-2. Dodaj URL swojego repozytorium, typ: `Integration`
-3. Wyszukaj **AirPack Home** i kliknij Zainstaluj
-4. Uruchom ponownie Home Assistant
+## Instalacja
+
+### HACS (zalecane)
+
+AirPack Home jest w domyślnym katalogu HACS, więc nie trzeba dodawać własnego repozytorium:
+
+1. Otwórz HACS → Integracje.
+2. Wyszukaj **AirPack Home** i zainstaluj.
+3. Uruchom ponownie Home Assistant.
+
+### Ręcznie
+
+Skopiuj `custom_components/airpack_home` z [ZIP-a wydania](https://github.com/arypien/ha_thesslagreen_airpack_usb/releases) do `config/custom_components/` i uruchom ponownie Home Assistant.
 
 ## Konfiguracja
 1. Ustawienia → Urządzenia i usługi → **Dodaj integrację** → szukaj „AirPack Home"
@@ -99,7 +128,7 @@ Integracja dla rekuperatorów **Thesslagreen AirPack Home** (wszystkie modele h/
   
 ## Karta harmonogramu
 
-Do tygodniowego harmonogramu wentylacji zainstaluj dodatkową kartę
+Do tygodniowego harmonogramu wentylacji zainstaluj dodatkową
 **[kartę AirPack – Ventilation Schedule](https://github.com/arypien/airpack-schedule-card)**
 (HACS, kategoria: **Lovelace**).
 
@@ -123,8 +152,20 @@ Wszystko działa w oparciu o encje time.*, number.* i select.* udostępniane prz
 
 ## Podłączenie
 
-<img width="1024" height="932" alt="Gemini_Generated_Image_z8dy80z8dy80z8dy" src="https://github.com/user-attachments/assets/dfe317eb-fd4d-4277-ae13-fb60b3523e48" />
-<img width="1920" height="1440" alt="reku" src="https://github.com/user-attachments/assets/3b0361cc-eba1-4b95-acc8-39a37c3616f5" />
+<img width="520" height="473" alt="Schemat podłączenia: pinout RJ45 → adapter USB-RS485" src="https://github.com/user-attachments/assets/dfe317eb-fd4d-4277-ae13-fb60b3523e48" />
+<img width="640" height="480" alt="Panel przyłączeniowy AirPack Home — Modbus RTU na porcie 10" src="https://github.com/user-attachments/assets/3b0361cc-eba1-4b95-acc8-39a37c3616f5" />
+
+Rekuperator udostępnia Modbus RTU na gniazdku RJ45 oznaczonym **10. AirMobile / Modbus RTU**.
+Wystarczy standardowy kabel T568B — wykorzystywane są tylko trzy żyły:
+
+| Pin RJ45 | Sygnał | Zacisk adaptera |
+|---|---|---|
+| 1 (biało-pomarańczowy) | RS485 B(−) | B− |
+| 2 (pomarańczowy) | RS485 A(+) | A+ |
+| 8 (brązowy) | GND | GND |
+| 7 (biało-brązowy) | +24 VDC out — **nie podłączać** | — |
+
+Adapter jest zasilany z USB, dlatego pin +24 V zostaje wolny.
 
 ### Szybkie podłączenie
 1. Podłącz linie **A/B** adaptera RS485 → USB do odpowiednich zacisków urządzenia.
@@ -193,6 +234,14 @@ All alarm entities use the **Problem** device class.
 
 Wszystkie encje alarmowe korzystają z klasy urządzenia **Problem**.
 
+The two global flags (`Aktywne ostrzeżenie (E)` / `Aktywny błąd (S)`) carry extra attributes: `active_alarms` (which codes are on), `ambiguous_registers` (shared registers, where one flag covers several codes) and `raw_20C6` (the raw integer of such a register — a value above 1 proves the register is a bitfield).
+
+Dwie encje zbiorcze (`Aktywne ostrzeżenie (E)` / `Aktywny błąd (S)`) mają dodatkowe atrybuty: `active_alarms` (które kody są aktywne), `ambiguous_registers` (rejestry wspólne, gdzie jedna flaga obejmuje kilka kodów) oraz `raw_20C6` (surowa wartość takiego rejestru — wartość większa od 1 dowodzi, że to bitfield).
+
+Register 0x20C6 carries E196, E197, E198 and E199 behind a single bit, so a raised flag there is reported with every candidate code instead of one guessed name — a raised 0x20C6 never claims to be E196 alone.
+
+Rejestr 0x20C6 obsługuje E196, E197, E198 i E199 jednym bitem, dlatego podniesiona flaga jest raportowana ze wszystkimi kodami-kandydatami, a nie jednym zgadywanym — flaga 0x20C6 nigdy nie jest podawana jako „E196".
+
 
 ## License / Licencja
 MIT
@@ -208,7 +257,7 @@ was performed by the repository author.
 
 ---
 
-## Podziękowania 🇵🇱 ##
+## Podziękowania 🇵🇱
 
 Integracja została napisana przy pomocy **MIX AI**.  
 Kod powstał na podstawie oficjalnej dokumentacji rejestrów Modbus RTU  
